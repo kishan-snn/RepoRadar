@@ -44,6 +44,6 @@ for repo in repos:
         "created_at" : repo["created_at"],
     })
 
-os.mkdir("frontend", exist_ok = True)
+os.makedirs("frontend", exist_ok = True)
 with open("frontend/repos.json", 'w', encoding="utf-8") as f:
     json.dump(formatted_repos, f, indent=2)
