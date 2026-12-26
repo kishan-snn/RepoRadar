@@ -4,7 +4,8 @@ on:
   schedule:
     - cron: "0 */6 * * *" # every 6 hours
   workflow_dispatch:
-  push: ["main"]
+  push:
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -13,17 +14,17 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.pages_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: chechout repo
+      - name: Checkout repo
         uses: actions/checkout@v4
 
       - name: Set up Python
