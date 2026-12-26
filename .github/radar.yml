@@ -1,0 +1,49 @@
+name: Update & Deploy RepoRadar
+
+on: 
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours
+    workflow_dispatch:
+    push: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+     name: github-pages
+     url: ${{ steps.deployment.outputs.pages.url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: chechout repo
+        uses: actions/checkout@4
+
+      - name: Set up Python
+        uses: actions/setup-python@5
+        with:
+          python-version: "3.13"
+
+      - name: Install Requests
+        run: pip install requests
+
+      - name: Run radar.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN  }}
+        run: python radar.py
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with: 
+          path: ./frontend
+
+      - name: Deploy to github pages
+        id: deployment
+        uses: actions/deploy-pages@v4

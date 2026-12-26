@@ -1,34 +1,49 @@
 import requests
 import json
+import os
 from datetime import datetime, timedelta
 
 with open("config.json", "r", encoding="utf-8") as f:
     config = json.load(f)
-with open("seen.json", "r", encoding="utf-8") as f:
-    seen=set(json.load(f))
+
 since = (datetime.now() - timedelta(days = config["days_ago"])).strftime("%Y-%m-%d")
 url = "https://api.github.com/search/repositories"
 params = {
     "q": f"created:>{since} stars:>={config['min_stars']}",
     "sort": "stars",
     "order": "desc",
+    "per_page": 100
 }
 
-response =requests.get(url, params=params)
+headers = {
+    "accept": "application/vnd.github+json",
+    "user-agent": "RepoRadar"
+}
+token = os.getenv("GITHUB_TOKEN")
+if token: 
+    headers["Authorization"] = f"Bearer {token}"
+
+response =requests.get(url, params=params, headers=headers, timeout=30)
 data = response.json()
 repos = data.get("items", [])
+
 print("status", response.status_code)
 print('query sent', params['q'])
 print("repos returned", len(repos))
+
+formatted_repos = []
+
 for repo in repos:
-    repo_id = str(repo["id"])
-    if repo_id in seen:
-        continue
-    text = f"{repo["name"]} {repo.get("description") or ''} {' ' .join(repo.get("topics", []))}".lower()
-    if any(k.lower()in text for k in config["keywords"]):
-        print(repo["full_name"], repo["stargazers_count"], repo["html_url"])
-        seen.add(repo_id)
-with open("seen.json", "w", encoding="utf-8") as f:
-    json.dump(list(seen), f, indent= 2)
+    formatted_repos.append({
+        "name" : repo["name"],
+        "full_name" : repo["full_name"],
+        "url" : repo["html_url"],
+        "description" : repo.get("description"),
+        "stargazer_count" : repo["stargazer_count"],
+        "language" : repo.get("language"),
+        "created_at" : repo["created_at"],
+    })
 
-
+os.mkdir("frontend", exit_ok = True)
+with open("frontend/repos.json", 'w', encoding="utf-8") as f:
+    json.dump(formatted_repos, f, indent=2)
