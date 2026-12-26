@@ -39,7 +39,7 @@ for repo in repos:
         "full_name" : repo["full_name"],
         "url" : repo["html_url"],
         "description" : repo.get("description"),
-        "stargazer_count" : repo["stargazer_count"],
+        "stargazers_count" : repo["stargazers_count"],
         "language" : repo.get("language"),
         "created_at" : repo["created_at"],
     })
