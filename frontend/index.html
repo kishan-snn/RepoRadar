@@ -4,14 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="./style.css"
 </head>
 <body>
 
     <h1>RepoRadar</h1>
     <form id="search-form">
-        <input id="days-ago" type="number" value="7" placeholder="Days Ago">
+        <select id="days-ago">
+            <option value="1">Last 1 day</option>
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="custom">Custom...</option>
+        </select>
+        <input type="number", id="days-ago-custom", placeholder="Days", min="1" hidden>
         <input id="language" type="text" placeholder="Language(optional)">
-        <input id="min-stars" type="number" value="50" placeholder="Minimum Stars(optional)">
+        <select id="min-stars">
+            <option value="100">100+ Stars</option>
+            <option value="500">500+ Stars</option>
+            <option value="1000">1000+ Stars</option>
+            <option value="5000">5000+ Stars</option>
+            <option value="custom">Custom...</option>
+        </select>
+        <input type="number", id="min-stars-custom", placeholder="Min stars", min="0" hidden>
         <input id="keywords" type="text" placeholder="Keywords(space separated)">
         <button type="submit">scan</button>
     </form>

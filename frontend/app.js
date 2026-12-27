@@ -1,7 +1,57 @@
 const form = document.getElementById("search-form");
 const resultsContainer = document.getElementById("results");
+const daysSelect = document.getElementById("days-ago");
+const daysCustom = document.getElementById("days-ago-custom");
+const starsSelect = document.getElementById("min-stars");
+const starCustom = document.getElementById("min-stars-custom");
+
+function setupCustomToggle(selectEl, inputEl){
+    selectEl.addEventListener("change", () => {
+        if (selectEl.value === "custom") {
+            selectEl.hidden = true;
+            inputEl.hidden = false;
+            inputEl.focus();
+        }
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            inputEl.hidden = true;
+            inputEl.value = "";
+            selectEl.hidden = false;
+            selectEl.selectedIndex = 1;
+        }
+    });
+
+    inputEl.addEventListener("blur", () => {
+        if (inputEl.value.trim() === "") {
+            selectEl.hidden = false;
+            inputEl.hidden = true;
+            selectEl.selectedIndex = 1;
+        }
+    });
+}
+setupCustomToggle(daysSelect,daysCustom);
+setupCustomToggle(starsSelect, starCustom);
 
 // 1.Load repo from repos.json to memory
+const SEEN_KEY = "reporadar_seen";
+
+function getSeen(){
+    try{
+        return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)) || []);
+    } catch{
+        return new Set();
+    }
+}
+function saveSeen(seenSet){
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...seenSet]));
+}
+function markSeen(repoId){
+    const seen = getSeen();
+    seen.add(repoId);
+    saveSeen(seen);
+}
 let allRepos = [] ;
 async function loadRepo(){
     const response = await fetch('./repos.json');
@@ -10,8 +60,12 @@ async function loadRepo(){
 }
 // 2. read and clean form input
 function getFilter(){
-    const DaysAgo = Number(document.getElementById("days-ago").value);
-    const minStars = Number(document.getElementById("min-stars").value);
+    const DaysAgo = daysSelect.value === "custom"
+        ? Number(daysCustom.value)
+        : Number(daysSelect.value);
+    const minStars = starsSelect.value === "custom"
+        ? Number(starCustom.value)
+        : Number(starsSelect.value);
     const language = document.getElementById("language").value.trim().toLowerCase();
     const keywords = document.getElementById("keywords").value.split(" ").map(k => k.trim().toLowerCase()).filter(Boolean);
     return {DaysAgo, minStars, language, keywords};
@@ -29,7 +83,7 @@ function filterRepos(repos, filter){
         if (new Date(repo.created_at) < cutoff){
             return false;
         }
-        if (filter.language && (repo.language || "") !== filter.language){
+        if (filter.language && (repo.language || "").toLowerCase !== filter.language){
             return false;
         }
         if (filter.keywords.length > 0) {
@@ -49,9 +103,14 @@ function renderRepos(repos){
         resultsContainer.innerHTML = "<p>No matching repo found.</p>"
         return;
     }
+    const seen = getSeen();
     for (const repo of repos){
         const card = document.createElement("div");
         card.className = "repo-card";
+        const repoId = repo.id || repo.full_name || repo.name;
+        if (seen.has(repoId)){
+            card.classList.add("seen");
+        }
 
         const repoUrl = repo.html_url || repo.url || "#";
         card.innerHTML =`
@@ -59,6 +118,10 @@ function renderRepos(repos){
       <p>${repo.description || "No description."}</p>
       <small>★${repo.stargazers_count} | ${repo.language || "Unknown"} </small>
       `;
+      card.querySelector("a").addEventListener("click", () => {
+        markSeen(repoId);
+        card.classList.add("seen");
+      });
       resultsContainer.appendChild(card);
 
     }
