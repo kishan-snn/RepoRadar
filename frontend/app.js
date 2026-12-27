@@ -83,7 +83,7 @@ function filterRepos(repos, filter){
         if (new Date(repo.created_at) < cutoff){
             return false;
         }
-        if (filter.language && (repo.language || "").toLowerCase().includes(filter.language)) {
+        if (filter.language && !(repo.language || "").toLowerCase().includes(filter.language)) {
             return false;
         }
         if (filter.keywords.length > 0) {

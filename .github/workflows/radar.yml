@@ -43,7 +43,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with: 
-          path: ./Frontend
+          path: ./frontend
 
       - name: Deploy to github pages
         id: deployment
